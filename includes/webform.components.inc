@@ -294,7 +294,7 @@ function _webform_display_name($name, $value, $format = 'html') {
 //    '#post_render' => array('webform_element_wrapper'),
     '#component' => $name,
     '#format' => $format,
-    '#value' => $themed_name,
+    '#value' => check_plain($themed_name),
     '#field_prefix' => '',
     '#field_suffix' => '',
   );
