@@ -1,3 +1,9 @@
+[NameAutocompleteXssTestCase]
+name = Name autocomplete XSS regression
+description = Tests that autocomplete labels are escaped while raw values are preserved.
+group = Name
+file = name.test
+
 [NameTestHelper]
 name = Name test helper
 description = NameTestHelper

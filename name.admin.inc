@@ -117,8 +117,8 @@ function name_autocomplete($field_name, $target, $string = '') {
           $arguments = empty($autocomplete_sources[$ac_action]['autocomplete arguments'])?array() : $autocomplete_sources[$ac_action]['autocomplete arguments'];
           if (function_exists($func)) {
             $results = $func($action['source'][$ac_action], $base_string, $test_string, $field, $limit, $arguments);
-            foreach ($results as $name => $safe_name) {
-              $matches[$base_string . $name] = $safe_name;
+            foreach (name_autocomplete_matches($results, $base_string) as $value => $label) {
+              $matches[$value] = $label;
               $limit--;
             }
           }
@@ -128,6 +128,27 @@ function name_autocomplete($field_name, $target, $string = '') {
   }
 
   backdrop_json_output($matches);
+}
+
+/**
+ * Builds autocomplete matches with escaped display labels.
+ *
+ * The key remains the raw value submitted by the autocomplete field.
+ *
+ * @param array $results
+ *   An array of raw values keyed to their display labels.
+ * @param string $base_string
+ *   The part of the autocomplete value entered before the current component.
+ *
+ * @return array
+ *   Matches keyed by the raw autocomplete value, with escaped labels.
+ */
+function name_autocomplete_matches(array $results, $base_string) {
+  $matches = array();
+  foreach ($results as $name => $label) {
+    $matches[$base_string . $name] = check_plain($label);
+  }
+  return $matches;
 }
 
 /**

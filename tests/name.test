@@ -1027,3 +1027,57 @@ class NameFieldTestCase extends NameTestHelper {
   }
 
 }
+/**
+ * Tests escaping of autocomplete labels while preserving raw values.
+ */
+class NameAutocompleteXssTestCase extends BackdropUnitTestCase {
+
+  public function setUp() {
+    parent::setUp();
+    backdrop_load('module', 'name');
+    module_load_include('inc', 'name', 'name.admin');
+  }
+
+  /**
+   * Ensures an HTML label is escaped but its autocomplete key stays raw.
+   */
+  public function testAutocompleteEscapesLabelAndPreservesValue() {
+    $raw_value = 'O’Brien <raw>';
+    $base_string = 'Dr ';
+    $unsafe_label = '<script>alert(1)</script>';
+
+    $matches = name_autocomplete_matches(
+      array($raw_value => $unsafe_label),
+      $base_string
+    );
+
+    $expected_key = $base_string . $raw_value;
+    $this->assertIdentical(
+      array($expected_key),
+      array_keys($matches),
+      'The autocomplete key preserves the raw value and entered prefix.'
+    );
+    $this->assertIdentical(
+      '&lt;script&gt;alert(1)&lt;/script&gt;',
+      $matches[$expected_key],
+      'HTML in the suggestion label is escaped before it is returned.'
+    );
+  }
+
+  /**
+   * Ensures ordinary labels remain unchanged.
+   */
+  public function testAutocompleteKeepsPlainLabel() {
+    $matches = name_autocomplete_matches(
+      array('Ada Lovelace' => 'Ada Lovelace'),
+      ''
+    );
+
+    $this->assertIdentical(
+      'Ada Lovelace',
+      $matches['Ada Lovelace'],
+      'A plain-text label remains unchanged.'
+    );
+  }
+
+}
